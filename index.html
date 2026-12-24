@@ -53,71 +53,6 @@
 
         body { font-family: 'Poppins', sans-serif; color: var(--gray-800); line-height: 1.6; overflow-x: hidden; }
 
-        /* ========== SELETOR DE MOEDA (ADMIN) ========== */
-        .currency-picker {
-            display: flex;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-        }
-
-        .currency-option {
-            flex: 1;
-            min-width: 120px;
-            position: relative;
-        }
-
-        .currency-option input[type="radio"] {
-            position: absolute;
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .currency-option label {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.35rem;
-            padding: 1rem 0.75rem;
-            background: var(--gray-50);
-            border: 2px solid var(--gray-200);
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.25s;
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: var(--gray-600);
-            text-align: center;
-        }
-
-        .currency-option label:hover {
-            border-color: var(--primary);
-            color: var(--gray-800);
-            background: var(--primary-soft);
-        }
-
-        .currency-option input[type="radio"]:checked + label {
-            border-color: var(--primary);
-            background: var(--primary-soft);
-            color: var(--gray-800);
-            box-shadow: 0 0 0 3px var(--primary-ring);
-        }
-
-        .currency-flag-big {
-            font-size: 1.75rem;
-            line-height: 1;
-        }
-
-        .currency-name {
-            font-size: 0.7rem;
-            font-weight: 500;
-            color: var(--gray-400);
-        }
-
-        .currency-option input[type="radio"]:checked + label .currency-name {
-            color: var(--primary-dark);
-        }
-
         /* ========== BOTÕES FLUTUANTES ========== */
         .admin-fab {
             position: fixed; bottom: 30px; left: 30px;
@@ -227,9 +162,6 @@
         input:checked + .slider { background-color: var(--success); }
         input:checked + .slider:before { transform: translateX(26px); }
         .switch-label { font-weight: 600; color: var(--gray-700); }
-
-        /* Rates grid */
-
 
         .btn-admin {
             padding: 0.75rem 1.5rem; border: none; border-radius: 8px;
@@ -766,45 +698,6 @@
                 <button class="btn-admin btn-success" id="saveSettings">💾 Salvar Configurações</button>
             </div>
 
-            <!-- MOEDA -->
-            <div class="admin-section">
-                <h3 class="admin-section-title">💱 Moeda</h3>
-
-                <div class="form-group">
-                    <label class="form-label">Símbolo de moeda exibido nos preços</label>
-                    <div class="currency-picker">
-                        <div class="currency-option">
-                            <input type="radio" name="activeCurrency" id="currencyBRL" value="R$">
-                            <label for="currencyBRL">
-                                <span class="currency-flag-big">🇧🇷</span>
-                                <span>Real</span>
-                                <span class="currency-name">R$</span>
-                            </label>
-                        </div>
-                        <div class="currency-option">
-                            <input type="radio" name="activeCurrency" id="currencyUSD" value="$">
-                            <label for="currencyUSD">
-                                <span class="currency-flag-big">🇺🇸</span>
-                                <span>Dólar</span>
-                                <span class="currency-name">$</span>
-                            </label>
-                        </div>
-                        <div class="currency-option">
-                            <input type="radio" name="activeCurrency" id="currencyEUR" value="€">
-                            <label for="currencyEUR">
-                                <span class="currency-flag-big">🇪🇺</span>
-                                <span>Euro</span>
-                                <span class="currency-name">€</span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <div style="margin-top: 1rem;">
-                    <button class="btn-admin btn-success" id="saveCurrency">💾 Aplicar Moeda</button>
-                </div>
-            </div>
-
             <!-- GERENCIAR PRODUTOS -->
             <div class="admin-section">
                 <h3 class="admin-section-title">📦 Gerenciar Produtos</h3>
@@ -815,7 +708,7 @@
                 </div>
 
                 <div class="alert alert-info">
-                    <strong>💡 Dica:</strong> Clique em "Adicionar Produto" para criar novos itens. Os preços são sempre cadastrados em <strong>Reais (R$)</strong> e convertidos automaticamente para as demais moedas.
+                    <strong>💡 Dica:</strong> Clique em "Adicionar Produto" para criar novos itens. Os preços são em <strong>Reais (R$)</strong>.
                 </div>
 
                 <button class="btn-admin btn-primary-admin" id="addProductBtn" style="margin-bottom: 1.5rem;">➕ Adicionar Novo Produto</button>
@@ -827,7 +720,7 @@
             <div class="admin-section">
                 <h3 class="admin-section-title">📥 Exportar Site</h3>
                 <div class="alert alert-success">
-                    <strong>✅ Exportação:</strong> Baixe o arquivo HTML completo com todas as suas alterações (produtos, configurações, câmbio, etc). Ele abre direto na sua loja, sem a página de escolha de modelos.
+                    <strong>✅ Exportação:</strong> Baixe o arquivo HTML completo com todas as suas alterações (produtos, configurações, etc). Ele abre direto na sua loja, sem a página de escolha de modelos.
                 </div>
                 <button class="btn-admin btn-success" id="exportHtmlBtn" style="width: 100%;">📥 Baixar HTML Atualizado</button>
             </div>
@@ -863,7 +756,6 @@
                 <div class="form-group">
                     <label class="form-label">Preço em R$ (Reais) *</label>
                     <input type="number" class="form-input" id="productPrice" step="0.01" min="0" required>
-                    <small style="color: var(--gray-600); font-size: 0.75rem; margin-top: 0.25rem; display: block;">Sempre em Reais — conversão automática para USD/EUR</small>
                 </div>
                 <div class="form-group">
                     <label class="form-label">URL da Imagem *</label>
@@ -1000,7 +892,6 @@
             logoUrl: '',
             adminPassword: 'admin123',
             deliveryFee: 6.00,
-            currencySymbol: 'R$',
             schedule: {
                 monday:    { enabled: true, open: '09:00', close: '22:00' },
                 tuesday:   { enabled: true, open: '09:00', close: '22:00' },
@@ -1138,23 +1029,20 @@
         let settings = {};
         let editingProductId = null;
         let customerData = null;
-        let currentCurrency = 'R$'; // símbolo da moeda ativa
 
-        // ========== MOEDA ==========
-        function formatPrice(price, currency = currentCurrency) {
-            return `${currency} ${price.toFixed(2).replace('.', ',')}`;
+        // ========== PREÇOS ==========
+        function formatPrice(price) {
+            return `R$ ${price.toFixed(2).replace('.', ',')}`;
         }
 
-        function applyCurrency() {
-            const selected = document.querySelector('input[name="activeCurrency"]:checked');
-            if (!selected) return;
-            settings.currencySymbol = selected.value;
-            currentCurrency = selected.value;
-            saveData();
-            renderProducts();
-            updateCartUI();
-            updateSiteSettings();
-            showNotification(`Moeda alterada para ${selected.value}`, 'success');
+        // 0 é frete grátis, não campo vazio: só vazio, inválido ou negativo vira a taxa padrão
+        function parseDeliveryFee(value) {
+            const fee = parseFloat(value);
+            return fee >= 0 ? fee : defaultSettings.deliveryFee;
+        }
+
+        function formatDeliveryFee(fee) {
+            return fee === 0 ? 'Grátis' : formatPrice(fee);
         }
 
         // ========== ELEMENTOS DO DOM ==========
@@ -1258,7 +1146,7 @@
                         <div class="model-preview-product">
                             <img src="${featured.image}" alt="" onerror="useFallbackImage(this)">
                             <div>${featured.name}</div>
-                            <strong>${formatPrice(featured.price, settings.currencySymbol)}</strong>
+                            <strong>${formatPrice(featured.price)}</strong>
                         </div>
                     </div>
                     <div class="model-info">
@@ -1296,10 +1184,9 @@
             const original = JSON.parse(JSON.stringify(published || activeModel)); // cópia, para poder restaurar
             products = readSaved(storageKey('products')) || original.products;
             settings = readSaved(storageKey('settings')) || original.settings;
-            if (!settings.currencySymbol) settings.currencySymbol = 'R$';
+            settings.deliveryFee = parseDeliveryFee(settings.deliveryFee); // loja salva em versão antiga pode não ter taxa
             cart = readSaved(storageKey('cart')) || [];
             customerData = readSaved('customerData');
-            currentCurrency = settings.currencySymbol;
         }
 
         function saveData() {
@@ -1312,7 +1199,7 @@
         }
 
         function restoreOriginal() {
-            if (!confirm('Isso apaga tudo o que você alterou nesta loja: produtos, textos, horários, moeda e senha. Continuar?')) return;
+            if (!confirm('Isso apaga tudo o que você alterou nesta loja: produtos, textos, horários e senha. Continuar?')) return;
             ['products', 'settings', 'cart'].forEach(name => writeSaved(storageKey(name), null));
             loadData();
             renderAll();
@@ -1334,13 +1221,7 @@
             document.getElementById('restaurantSubtitle').value = settings.subtitle;
             document.getElementById('whatsappNumber').value = settings.whatsappNumber;
             document.getElementById('adminPassword').value = settings.adminPassword || 'admin123';
-            document.getElementById('deliveryFee').value = settings.deliveryFee || 6.00;
-
-            // Marcar radio da moeda ativa
-            const symbol = settings.currencySymbol || 'R$';
-            document.querySelectorAll('input[name="activeCurrency"]').forEach(r => {
-                r.checked = (r.value === symbol);
-            });
+            document.getElementById('deliveryFee').value = settings.deliveryFee;
 
             renderSchedule();
         }
@@ -1466,7 +1347,6 @@
                 productAdminList.innerHTML = '<p style="text-align: center; color: var(--gray-600);">Nenhum produto cadastrado.</p>';
                 return;
             }
-            // Admin sempre mostra em BRL
             productAdminList.innerHTML = products.map(product => `
                 <div class="product-admin-item ${!product.available ? 'product-unavailable' : ''}">
                     <div class="product-admin-info">
@@ -1554,7 +1434,7 @@
             settings.subtitle = document.getElementById('restaurantSubtitle').value;
             settings.whatsappNumber = document.getElementById('whatsappNumber').value;
             settings.adminPassword = document.getElementById('adminPassword').value || 'admin123';
-            settings.deliveryFee = parseFloat(document.getElementById('deliveryFee').value) || 6.00;
+            settings.deliveryFee = parseDeliveryFee(document.getElementById('deliveryFee').value);
 
             const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
             settings.schedule = {};
@@ -1567,7 +1447,7 @@
             });
 
             saveData();
-            updateSiteSettings();
+            renderAll();
             showNotification('Configurações salvas com sucesso!', 'success');
         }
 
@@ -1589,7 +1469,6 @@
             if (existingItem) {
                 existingItem.quantity++;
             } else {
-                // Carrinho sempre armazena preços em BRL
                 cart.push({ id: product.id, name: product.name, price: product.price, image: product.image, quantity: 1 });
             }
             saveCart();
@@ -1627,7 +1506,7 @@
         function updateCartUI() {
             const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
             const subtotalBRL = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-            const deliveryBRL = settings.deliveryFee || 0;
+            const deliveryBRL = settings.deliveryFee;
 
             cartCount.textContent = totalItems;
             cartCount.style.display = totalItems > 0 ? 'flex' : 'none';
@@ -1658,7 +1537,7 @@
             }
 
             cartSubtotal.textContent = formatPrice(subtotalBRL);
-            cartDeliveryFee.textContent = formatPrice(deliveryBRL);
+            cartDeliveryFee.textContent = formatDeliveryFee(deliveryBRL);
             cartTotal.textContent = formatPrice(subtotalBRL + deliveryBRL);
 
             updateCheckoutButton();
@@ -1732,10 +1611,9 @@
             if (!customerData) { alert('Por favor, preencha seus dados de entrega!'); return; }
 
             const subtotalBRL = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-            const deliveryBRL = settings.deliveryFee || 0;
+            const deliveryBRL = settings.deliveryFee;
             const totalBRL = subtotalBRL + deliveryBRL;
 
-            // Mensagem sempre em BRL para o restaurante, com nota de moeda do cliente
             let message = `*${activeModel.emoji} Novo Pedido - ${settings.restaurantName}*\n\n`;
             message += `*📋 DADOS DO CLIENTE*\n`;
             message += `Nome: ${customerData.name}\n`;
@@ -1750,7 +1628,7 @@
             });
 
             message += `Subtotal: R$ ${subtotalBRL.toFixed(2).replace('.', ',')}\n`;
-            message += `Taxa de Entrega: R$ ${deliveryBRL.toFixed(2).replace('.', ',')}\n`;
+            message += `Taxa de Entrega: ${formatDeliveryFee(deliveryBRL)}\n`;
             message += `*💰 TOTAL: R$ ${totalBRL.toFixed(2).replace('.', ',')}*\n`;
 
             if (activeModel.adultsOnly) message += '\n🔞 Declaro ter 18 anos ou mais.\n';
@@ -1812,7 +1690,6 @@
             adminClose.addEventListener('click', closeAdminPanel);
             adminOverlay.addEventListener('click', closeAdminPanel);
             document.getElementById('saveSettings').addEventListener('click', saveSettings);
-            document.getElementById('saveCurrency').addEventListener('click', applyCurrency);
             addProductBtn.addEventListener('click', addProduct);
             modalClose.addEventListener('click', () => productModal.classList.remove('active'));
             productForm.addEventListener('submit', saveProduct);
