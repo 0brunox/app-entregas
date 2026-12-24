@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sabor Express - Delivery</title>
+    <title>Sistema de Delivery: modelos prontos para frango assado, açaí e bebidas</title>
+    <meta name="description" content="Loja online com carrinho e pedido direto no WhatsApp. Escolha um modelo pronto do seu ramo ou comece pelo sistema padrão.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -12,9 +13,6 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         :root {
-            --primary: #f59e0b;
-            --primary-dark: #d97706;
-            --secondary: #fbbf24;
             --success: #10b981;
             --danger: #ef4444;
             --white: #ffffff;
@@ -32,6 +30,25 @@
             --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
             --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
             --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+
+        /* ========== CORES DE CADA MODELO ========== */
+        /* No <html> pintam a loja inteira; no cartão da página inicial, só a prévia dele */
+        :root, [data-model="padrao"] {
+            --primary: #f59e0b; --primary-dark: #d97706; --secondary: #fbbf24;
+            --primary-soft: #fffbeb; --primary-ring: rgba(245, 158, 11, 0.15);
+        }
+        [data-model="frango"] {
+            --primary: #c2410c; --primary-dark: #9a3412; --secondary: #f97316;
+            --primary-soft: #fff7ed; --primary-ring: rgba(194, 65, 12, 0.15);
+        }
+        [data-model="acai"] {
+            --primary: #6b21a8; --primary-dark: #581c87; --secondary: #a21caf;
+            --primary-soft: #faf5ff; --primary-ring: rgba(107, 33, 168, 0.15);
+        }
+        [data-model="bebidas"] {
+            --primary: #0369a1; --primary-dark: #075985; --secondary: #0ea5e9;
+            --primary-soft: #f0f9ff; --primary-ring: rgba(3, 105, 161, 0.15);
         }
 
         body { font-family: 'Poppins', sans-serif; color: var(--gray-800); line-height: 1.6; overflow-x: hidden; }
@@ -76,14 +93,14 @@
         .currency-option label:hover {
             border-color: var(--primary);
             color: var(--gray-800);
-            background: #fffbeb;
+            background: var(--primary-soft);
         }
 
         .currency-option input[type="radio"]:checked + label {
             border-color: var(--primary);
-            background: #fffbeb;
+            background: var(--primary-soft);
             color: var(--gray-800);
-            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+            box-shadow: 0 0 0 3px var(--primary-ring);
         }
 
         .currency-flag-big {
@@ -191,7 +208,7 @@
             border-radius: 8px; font-size: 1rem; font-family: 'Poppins', sans-serif;
             transition: all 0.3s;
         }
-        .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1); }
+        .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
 
         .form-textarea { resize: vertical; min-height: 80px; }
 
@@ -268,9 +285,85 @@
         .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
         .alert-info { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
 
+        /* ========== PÁGINA INICIAL (ESCOLHA DO MODELO) ========== */
+        /* A página inicial e a loja nunca aparecem juntas: o script define qual abre */
+        body:not([data-view="picker"]) .picker,
+        body:not([data-view="store"]) .store-view { display: none; }
+
+        body[data-view="picker"] { min-height: 100vh; display: flex; flex-direction: column; }
+
+        .picker { flex: 1; padding: 2rem; background: var(--gray-50); }
+        .picker-container { max-width: 1200px; margin: 0 auto; }
+        .picker-title { font-size: 2.25rem; line-height: 1.15; text-align: center; text-wrap: balance; color: var(--gray-900); }
+        .picker-subtitle { margin: 0.5rem 0 1.5rem; text-align: center; text-wrap: balance; font-size: 1.0625rem; color: var(--gray-600); }
+        .picker-heading { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75rem; margin-bottom: 0.75rem; }
+        .picker-heading h2 { font-size: 1.25rem; font-weight: 600; color: var(--gray-900); }
+        .picker-heading p { font-size: 0.9375rem; color: var(--gray-600); }
+        .picker-models { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 1.5rem; }
+        .picker-note { margin-top: 1.25rem; text-align: center; font-size: 0.875rem; color: var(--gray-600); }
+
+        .model-card {
+            display: flex; flex-direction: column; overflow: hidden;
+            background: var(--white); border: 1px solid var(--gray-200); border-radius: 15px;
+            color: inherit; text-decoration: none; box-shadow: var(--shadow-sm); transition: all 0.3s;
+        }
+        .model-card:hover { transform: translateY(-5px); border-color: var(--primary); box-shadow: var(--shadow-xl); }
+        .model-card:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+
+        /* Miniatura do topo da loja, montada com os dados do próprio modelo */
+        .model-preview {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: center;
+            padding: 1rem 1.25rem; background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+        .model-preview-logo {
+            width: 36px; height: 36px; margin-bottom: 0.5rem; border-radius: 50%; background: var(--white);
+            display: flex; align-items: center; justify-content: center; font-size: 1.25rem;
+        }
+        .model-preview-name { font-size: 1.125rem; line-height: 1.25; font-weight: 700; color: var(--white); }
+        .model-preview-btn {
+            display: inline-block; margin-top: 0.75rem; padding: 0.25rem 0.75rem; border-radius: 50px;
+            background: var(--white); color: var(--primary); font-size: 0.75rem; font-weight: 600;
+        }
+        .model-preview-product { min-width: 0; padding: 0.5rem; border-radius: 10px; background: var(--white); box-shadow: var(--shadow-lg); }
+        .model-preview-product img { display: block; width: 100%; height: 76px; object-fit: cover; border-radius: 7px; }
+        .model-preview-product div {
+            margin-top: 0.375rem; font-size: 0.75rem; line-height: 1.3; font-weight: 600; color: var(--gray-800);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .model-preview-product strong { display: block; font-size: 0.875rem; line-height: 1.4; color: var(--primary); }
+
+        .model-info { flex: 1; display: flex; flex-direction: column; gap: 0.875rem; padding: 1rem 1.25rem 1.25rem; }
+        .model-text { flex: 1; }
+        .model-name { font-size: 1.25rem; font-weight: 700; color: var(--gray-900); }
+        .model-description { font-size: 0.9375rem; line-height: 1.5; color: var(--gray-600); }
+        .model-btn {
+            padding: 0.5rem 1.25rem; border: 2px solid var(--primary); border-radius: 50px;
+            background: var(--primary); color: var(--white); font-weight: 600; text-align: center; transition: all 0.3s;
+        }
+        .model-card:hover .model-btn { background: var(--primary-dark); border-color: var(--primary-dark); }
+
+        /* O sistema padrão é a alternativa: cartão deitado e botão só com contorno */
+        .picker-standard .model-card { flex-direction: row; }
+        .picker-standard .model-preview { width: 384px; flex-shrink: 0; }
+        .picker-standard .model-preview-product div, .picker-standard .model-preview-product strong { display: none; }
+        .picker-standard .model-info { flex-direction: row; align-items: center; gap: 2rem; padding: 1rem 2rem; }
+        .picker-standard .model-btn,
+        .picker-standard .model-card:hover .model-btn { background: var(--white); border-color: var(--gray-800); color: var(--gray-800); white-space: nowrap; }
+
+        /* ========== BARRA DO MODELO ========== */
+        .model-bar { background: var(--gray-900); color: var(--white); font-size: 0.8125rem; }
+        .model-bar-container { max-width: 1200px; margin: 0 auto; padding: 0.375rem 2rem; display: flex; align-items: center; gap: 0.5rem; }
+        .model-bar-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .model-bar-btn {
+            padding: 0.375rem 0.875rem; border: 1px solid var(--gray-400); border-radius: 50px; background: none;
+            color: inherit; font: inherit; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; transition: all 0.3s;
+        }
+        .model-bar-btn:hover, .model-bar-btn--main { background: var(--white); border-color: var(--white); color: var(--gray-900); }
+        .model-bar-btn--main:hover { background: var(--gray-200); border-color: var(--gray-200); }
+
         /* ========== HEADER ========== */
         .header {
-            position: fixed; top: 0; left: 0; right: 0;
+            position: sticky; top: 0;
             background: var(--white); box-shadow: var(--shadow-md); z-index: 1000; transition: all 0.3s ease;
         }
         .header-container {
@@ -285,7 +378,7 @@
             width: 40px; height: 40px;
             background: linear-gradient(135deg, var(--primary), var(--secondary));
             border-radius: 50%; display: flex; align-items: center; justify-content: center;
-            font-size: 1.5rem; overflow: hidden;
+            font-size: 1.5rem; overflow: hidden; flex-shrink: 0;
         }
         .logo-icon img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -311,7 +404,7 @@
 
         /* ========== HERO ========== */
         .hero {
-            margin-top: 80px;
+            scroll-margin-top: 12rem;
             background: linear-gradient(135deg, var(--primary), var(--secondary));
             padding: 4rem 2rem; position: relative; overflow: hidden;
         }
@@ -357,10 +450,13 @@
         .hero-card-price { font-size: 1.75rem; font-weight: 700; color: var(--primary); }
 
         /* ========== CARDÁPIO ========== */
-        .menu { padding: 5rem 2rem; background: var(--gray-50); }
+        .menu { padding: 5rem 2rem; scroll-margin-top: 4rem; background: var(--gray-50); }
         .menu-container { max-width: 1200px; margin: 0 auto; }
         .section-title { text-align: center; font-size: 2.5rem; font-weight: 700; color: var(--gray-800); margin-bottom: 1rem; }
         .section-subtitle { text-align: center; color: var(--gray-600); margin-bottom: 3rem; font-size: 1.125rem; }
+        .adult-notice { font-size: 0.875rem; font-weight: 600; text-align: center; color: var(--gray-700); }
+        .menu .adult-notice { margin: -2rem 0 3rem; }
+        .cart-footer .adult-notice { margin-bottom: 0.75rem; }
         .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem; }
         .product-card {
             background: var(--white); border-radius: 15px; overflow: hidden;
@@ -454,7 +550,7 @@
             border-radius: 8px; font-size: 0.875rem; font-family: 'Poppins', sans-serif;
             transition: all 0.3s; margin-bottom: 0.75rem;
         }
-        .form-input-small:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1); }
+        .form-input-small:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
         .form-input-small::placeholder { color: var(--gray-400); }
         .saved-customer { background: white; padding: 1rem; border-radius: 8px; border: 2px solid var(--success); margin-bottom: 1rem; }
         .saved-customer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
@@ -489,8 +585,8 @@
 
         /* ========== RODAPÉ ========== */
         .footer { background: var(--gray-900); color: var(--white); padding: 2rem; text-align: center; font-size: 0.875rem; }
-        .footer a { color: var(--primary); text-decoration: none; font-weight: 600; transition: color 0.3s; }
-        .footer a:hover { color: var(--secondary); }
+        .footer a { color: #f59e0b; text-decoration: none; font-weight: 600; transition: color 0.3s; }
+        .footer a:hover { color: #fbbf24; }
 
         /* ========== HORÁRIOS ========== */
         .schedule-grid { display: grid; gap: 1rem; }
@@ -514,17 +610,47 @@
         @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
         /* ========== RESPONSIVO ========== */
+        /* Até esta largura o nome do produto não cabe inteiro na miniatura: fica só a foto */
+        @media (max-width: 1200px) {
+            .model-preview-product div, .model-preview-product strong { display: none; }
+        }
+
         @media (max-width: 968px) {
             .hero-container { grid-template-columns: 1fr; }
             .hero-content h1 { font-size: 2.5rem; }
             .cart-sidebar { width: 100%; right: -100%; }
             .admin-panel { width: 100%; left: -100%; }
+            .picker-standard .model-preview { width: 300px; }
+            .picker-models .model-preview-btn { display: none; }
+        }
+
+        /* Na tela estreita cada modelo vira uma linha, para as quatro opções aparecerem juntas */
+        @media (max-width: 800px) {
+            .picker { padding: 1.5rem 1rem; }
+            .picker-title { font-size: 1.75rem; }
+            .picker-subtitle { margin: 0.5rem 0 1.25rem; font-size: 0.9375rem; }
+            .picker-heading { margin-bottom: 0.5rem; }
+            .picker-heading h2 { font-size: 1.125rem; }
+            .picker-heading p { width: 100%; font-size: 0.875rem; }
+            .picker-models { grid-template-columns: 1fr; gap: 0.625rem; margin-bottom: 1.25rem; }
+            .model-card { flex-direction: row; }
+            .model-preview, .picker-standard .model-preview { width: 104px; flex-shrink: 0; display: block; padding: 0.5rem; }
+            .model-preview-store { display: none; }
+            .model-preview-product { position: relative; height: 100%; padding: 0; }
+            .model-preview-product img { position: absolute; inset: 0; height: 100%; border: 3px solid var(--white); border-radius: 10px; }
+            .model-info, .picker-standard .model-info { display: block; padding: 0.625rem 0.875rem; }
+            .model-name { font-size: 1.0625rem; line-height: 1.4; }
+            .model-description { margin-bottom: 0.25rem; font-size: 0.8125rem; line-height: 1.45; }
+            .model-btn, .model-card:hover .model-btn { padding: 0; border: none; background: none; color: var(--primary-dark); font-size: 0.875rem; }
         }
 
         @media (max-width: 640px) {
-            .header-container { padding: 1rem; }
-            .nav { gap: 1rem; }
-            .logo { font-size: 1.25rem; }
+            .header-container { padding: 1rem; gap: 0.5rem; }
+            .model-bar-container { padding: 0.375rem 1rem; }
+            .model-bar-btn { padding: 0.375rem 0.75rem; }
+            .model-bar-extra { display: none; }
+            .nav { gap: 0.75rem; font-size: 0.9375rem; }
+            .logo { gap: 0.5rem; font-size: 1.25rem; }
             .hero { padding: 3rem 1rem; }
             .hero-content h1 { font-size: 2rem; }
             .hero-buttons { flex-direction: column; }
@@ -541,12 +667,37 @@
 </head>
 <body>
 
+    <!-- DADOS DA LOJA PUBLICADA: vazio na demonstração, preenchido ao exportar o HTML -->
+    <script type="application/json" id="publishedStore">null</script>
+
+    <!-- PÁGINA INICIAL: ESCOLHA DO MODELO -->
+    <main class="picker" id="picker">
+        <div class="picker-container">
+            <h1 class="picker-title">Escolha o modelo do seu delivery</h1>
+            <p class="picker-subtitle">Loja online com carrinho e pedido direto no WhatsApp.</p>
+
+            <div class="picker-heading">
+                <h2>Modelos prontos por ramo</h2>
+                <p>Produtos, cores e horários já configurados.</p>
+            </div>
+            <div class="picker-models" id="presetModels"></div>
+
+            <div class="picker-heading">
+                <h2>Seu negócio é de outro ramo?</h2>
+                <p>Comece pelo sistema padrão.</p>
+            </div>
+            <div class="picker-standard" id="standardModel"></div>
+
+            <p class="picker-note">Em qualquer opção você troca nome, logo, produtos, preços, horários e WhatsApp.</p>
+        </div>
+    </main>
+
     <!-- BOTÃO ADMIN FLUTUANTE -->
-    <button class="admin-fab" id="adminFab" title="Painel de Administração">⚙️</button>
-    <div class="admin-shortcut-hint" id="adminHint">Pressione Ctrl+Shift+A</div>
+    <button class="admin-fab store-view" id="adminFab" title="Painel de Administração">⚙️</button>
+    <div class="admin-shortcut-hint store-view" id="adminHint">Pressione Ctrl+Shift+A</div>
 
     <!-- BOTÃO WHATSAPP FLUTUANTE -->
-    <a href="#" class="whatsapp-fab" id="whatsappFab" target="_blank" title="Fale conosco no WhatsApp">💬</a>
+    <a href="#" class="whatsapp-fab store-view" id="whatsappFab" target="_blank" title="Fale conosco no WhatsApp">💬</a>
 
     <!-- MODAL DE SENHA ADMIN -->
     <div class="password-modal" id="passwordModal">
@@ -569,7 +720,7 @@
 
     <!-- PAINEL ADMIN -->
     <div class="admin-overlay" id="adminOverlay"></div>
-    <aside class="admin-panel" id="adminPanel">
+    <aside class="admin-panel store-view" id="adminPanel">
         <div class="admin-header">
             <h2>⚙️ Painel de Administração</h2>
             <button class="admin-close" id="adminClose">✕</button>
@@ -581,14 +732,14 @@
                 <h3 class="admin-section-title">🏪 Configurações Gerais</h3>
 
                 <div class="form-group">
-                    <label class="form-label">Nome do Restaurante</label>
+                    <label class="form-label">Nome da Loja</label>
                     <input type="text" class="form-input" id="restaurantName" placeholder="Sabor Express">
                 </div>
 
                 <div class="form-group">
                     <label class="form-label">URL do Logo (opcional)</label>
                     <input type="url" class="form-input" id="logoUrl" placeholder="https://exemplo.com/logo.png">
-                    <small style="color: var(--gray-600); font-size: 0.75rem; margin-top: 0.25rem; display: block;">Deixe vazio para usar o emoji padrão 🍕</small>
+                    <small style="color: var(--gray-600); font-size: 0.75rem; margin-top: 0.25rem; display: block;">Deixe vazio para usar o emoji padrão <span id="defaultLogoEmoji">🍕</span></small>
                 </div>
 
                 <div class="form-group">
@@ -656,7 +807,7 @@
 
             <!-- GERENCIAR PRODUTOS -->
             <div class="admin-section">
-                <h3 class="admin-section-title">🍕 Gerenciar Produtos</h3>
+                <h3 class="admin-section-title">📦 Gerenciar Produtos</h3>
 
                 <div class="form-group">
                     <label class="form-label">Taxa de Entrega (R$)</label>
@@ -676,9 +827,18 @@
             <div class="admin-section">
                 <h3 class="admin-section-title">📥 Exportar Site</h3>
                 <div class="alert alert-success">
-                    <strong>✅ Exportação:</strong> Baixe o arquivo HTML completo com todas as suas alterações (produtos, configurações, câmbio, etc).
+                    <strong>✅ Exportação:</strong> Baixe o arquivo HTML completo com todas as suas alterações (produtos, configurações, câmbio, etc). Ele abre direto na sua loja, sem a página de escolha de modelos.
                 </div>
                 <button class="btn-admin btn-success" id="exportHtmlBtn" style="width: 100%;">📥 Baixar HTML Atualizado</button>
+            </div>
+
+            <!-- RESTAURAR ORIGINAL -->
+            <div class="admin-section">
+                <h3 class="admin-section-title">↩️ Restaurar Original</h3>
+                <div class="alert alert-info">
+                    Descarta tudo o que foi alterado nesta loja neste navegador e volta ao conteúdo original.
+                </div>
+                <button class="btn-admin btn-danger-admin" id="restoreBtn" style="width: 100%;">↩️ Restaurar Original</button>
             </div>
         </div>
     </aside>
@@ -724,7 +884,15 @@
     </div>
 
     <!-- HEADER -->
-    <header class="header">
+    <header class="header store-view">
+        <!-- BARRA DO MODELO: só na demonstração, some no HTML exportado -->
+        <div class="model-bar" id="modelBar" hidden>
+            <div class="model-bar-container">
+                <span class="model-bar-name"><span class="model-bar-extra">Modelo: </span><strong id="modelBarName"></strong></span>
+                <button class="model-bar-btn" id="customizeBtn">Personalizar</button>
+                <a href="?" class="model-bar-btn model-bar-btn--main" id="changeModelBtn">Trocar<span class="model-bar-extra"> modelo</span></a>
+            </div>
+        </div>
         <div class="header-container">
             <a href="#" class="logo">
                 <div class="logo-icon" id="logoIcon">🍕</div>
@@ -733,7 +901,7 @@
 
             <nav class="nav">
                 <a href="#inicio" class="nav-link">Início</a>
-                <a href="#cardapio" class="nav-link">Cardápio</a>
+                <a href="#cardapio" class="nav-link" id="navMenuLink">Cardápio</a>
             </nav>
 
             <div class="header-actions">
@@ -746,7 +914,7 @@
     </header>
 
     <!-- HERO -->
-    <section class="hero" id="inicio">
+    <section class="hero store-view" id="inicio">
         <div class="hero-container">
             <div class="hero-content">
                 <h1 id="heroRestaurantName">Sabor Express</h1>
@@ -756,7 +924,7 @@
                     <span id="statusText">Aberto Agora</span>
                 </div>
                 <div class="hero-buttons">
-                    <a href="#cardapio" class="btn btn-primary">📋 Ver Cardápio</a>
+                    <a href="#cardapio" class="btn btn-primary" id="heroMenuBtn">📋 Ver Cardápio</a>
                     <a href="#" id="whatsappBtn" target="_blank" class="btn btn-whatsapp">💬 WhatsApp</a>
                 </div>
             </div>
@@ -765,10 +933,11 @@
     </section>
 
     <!-- CARDÁPIO -->
-    <section class="menu" id="cardapio">
+    <section class="menu store-view" id="cardapio">
         <div class="menu-container">
-            <h2 class="section-title">Nosso Cardápio</h2>
+            <h2 class="section-title" id="menuTitle">Nosso Cardápio</h2>
             <p class="section-subtitle" id="menuSubtitle">Escolha seus pratos favoritos</p>
+            <p class="adult-notice" hidden>🔞 Venda de bebidas alcoólicas proibida para menores de 18 anos.</p>
             <div class="products-grid" id="productsGrid"></div>
         </div>
     </section>
@@ -780,7 +949,7 @@
 
     <!-- CARRINHO -->
     <div class="cart-overlay" id="cartOverlay"></div>
-    <aside class="cart-sidebar" id="cartSidebar">
+    <aside class="cart-sidebar store-view" id="cartSidebar">
         <div class="cart-header">
             <h2>Meu Carrinho</h2>
             <button class="cart-close" id="cartClose">✕</button>
@@ -798,6 +967,7 @@
                 <div class="cart-summary-row"><span>Taxa de Entrega:</span><span id="cartDeliveryFee">R$ 0,00</span></div>
             </div>
             <div class="cart-total"><span>Total:</span><span id="cartTotal">R$ 0,00</span></div>
+            <p class="adult-notice" hidden>🔞 Ao finalizar, você declara ter 18 anos ou mais.</p>
             <div class="cart-actions">
                 <button class="btn-checkout" id="btnCheckout">💬 Finalizar no WhatsApp</button>
                 <button class="btn-clear" id="btnClear">Limpar Carrinho</button>
@@ -806,6 +976,13 @@
     </aside>
 
     <script>
+        // ========== LOJA PUBLICADA ==========
+        // Código da página antes de qualquer mudança na tela: é a base do HTML exportado
+        const PAGE_SOURCE = document.documentElement.outerHTML;
+        const PICKER_TITLE = document.title;
+        // null na demonstração; no arquivo exportado, a loja que o cliente montou
+        const published = JSON.parse(document.getElementById('publishedStore').textContent);
+
         // ========== DADOS INICIAIS ==========
         const defaultProducts = [
             { id: 1, name: 'Pizza Margherita', description: 'Molho de tomate, mussarela, manjericão fresco e azeite', price: 42.90, image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400&h=300&fit=crop', available: true },
@@ -835,7 +1012,127 @@
             }
         };
 
+        // ========== MODELOS ==========
+        // Cada modelo é uma loja pronta. As cores ficam no CSS, em "CORES DE CADA MODELO".
+        // O primeiro é o sistema padrão; os demais aparecem como modelos prontos na página inicial.
+        const photo = id => `https://images.unsplash.com/photo-${id}?w=600&h=450&fit=crop&auto=format`;
+
+        const MODELS = [
+            {
+                id: 'padrao',
+                name: 'Sistema Padrão',
+                emoji: '🍕',
+                description: 'Pizzas e lanches de exemplo para trocar pelos seus produtos.',
+                labels: { menu: 'Cardápio', menuTitle: 'Nosso Cardápio', menuSubtitle: 'Escolha seus pratos favoritos' },
+                settings: defaultSettings,
+                products: defaultProducts
+            },
+            {
+                id: 'frango',
+                name: 'Frango Assado',
+                emoji: '🍗',
+                description: 'Frango inteiro, meio frango, combos e acompanhamentos.',
+                labels: { menu: 'Cardápio', menuTitle: 'Nosso Cardápio', menuSubtitle: 'Frango assado na hora, combos e acompanhamentos' },
+                settings: {
+                    ...defaultSettings,
+                    restaurantName: 'Frango Dourado',
+                    subtitle: 'Frango assado na hora, com farofa e acompanhamentos. O almoço chega pronto na sua casa.',
+                    deliveryFee: 7.00,
+                    schedule: {
+                        monday:    { enabled: true, open: '10:00', close: '21:00' },
+                        tuesday:   { enabled: true, open: '10:00', close: '21:00' },
+                        wednesday: { enabled: true, open: '10:00', close: '21:00' },
+                        thursday:  { enabled: true, open: '10:00', close: '21:00' },
+                        friday:    { enabled: true, open: '10:00', close: '21:00' },
+                        saturday:  { enabled: true, open: '09:00', close: '21:00' },
+                        sunday:    { enabled: true, open: '09:00', close: '21:00' }
+                    }
+                },
+                products: [
+                    { id: 1, name: 'Frango Assado Inteiro', description: 'Temperado na véspera e assado lentamente. Acompanha farofa.', price: 54.90, image: photo('1518492104633-130d0cc84637'), available: true },
+                    { id: 2, name: 'Meio Frango Assado', description: 'Em pedaços, com farofa. Serve até 2 pessoas.', price: 32.90, image: photo('1610057099443-fde8c4d50f91'), available: true },
+                    { id: 3, name: 'Combo Família', description: 'Frango inteiro, arroz, farofa, maionese e 4 refrigerantes. Serve 4 pessoas.', price: 94.90, image: photo('1594221708779-94832f4320d1'), available: true },
+                    { id: 4, name: 'Frango Recheado', description: 'Desossado e recheado com farofa de calabresa e bacon.', price: 79.90, image: photo('1606728035253-49e8a23146de'), available: true },
+                    { id: 5, name: 'Asinhas ao Barbecue', description: 'Porção com 12 unidades e molho da casa.', price: 39.90, image: photo('1527477396000-e27163b481c2'), available: true },
+                    { id: 6, name: 'Frango Frito Crocante', description: 'Porção de 600g com molho barbecue.', price: 44.90, image: photo('1626645738196-c2a7c87a8f58'), available: true },
+                    { id: 7, name: 'Costelinha com Fritas', description: 'Costelinha suína ao barbecue com porção de batata frita.', price: 74.90, image: photo('1544025162-d76694265947'), available: true },
+                    { id: 8, name: 'Batata Frita', description: 'Porção de 400g com molho à parte.', price: 24.90, image: photo('1518013431117-eb1465fa5752'), available: true },
+                    { id: 9, name: 'Refrigerante Lata 350ml', description: 'Unidade gelada. Combine o sabor pelo WhatsApp.', price: 6.50, image: photo('1622483767028-3f66f32aef97'), available: true }
+                ]
+            },
+            {
+                id: 'acai',
+                name: 'Açaí',
+                emoji: '🍇',
+                description: 'Copos de 300 a 700ml, tigelas, picolé e adicionais à parte.',
+                labels: { menu: 'Cardápio', menuTitle: 'Nosso Cardápio', menuSubtitle: 'Escolha o tamanho e some os adicionais que quiser' },
+                settings: {
+                    ...defaultSettings,
+                    restaurantName: 'Açaí da Praça',
+                    subtitle: 'Açaí cremoso, montado na hora e entregue gelado na sua porta.',
+                    deliveryFee: 5.00,
+                    schedule: {
+                        monday:    { enabled: true, open: '11:00', close: '22:00' },
+                        tuesday:   { enabled: true, open: '11:00', close: '22:00' },
+                        wednesday: { enabled: true, open: '11:00', close: '22:00' },
+                        thursday:  { enabled: true, open: '11:00', close: '22:00' },
+                        friday:    { enabled: true, open: '11:00', close: '23:00' },
+                        saturday:  { enabled: true, open: '11:00', close: '23:00' },
+                        sunday:    { enabled: true, open: '11:00', close: '23:00' }
+                    }
+                },
+                products: [
+                    { id: 1, name: 'Açaí 300ml', description: 'Com morango e leite condensado.', price: 17.90, image: photo('1553530666-ba11a7da3888'), available: true },
+                    { id: 2, name: 'Açaí 500ml', description: 'Com frutas vermelhas, granola e leite condensado.', price: 24.90, image: photo('1600718374662-0483d2b9da44'), available: true },
+                    { id: 3, name: 'Açaí 700ml', description: 'Com banana, morango, leite em pó e paçoca.', price: 31.90, image: photo('1615478503562-ec2d8aa0e24e'), available: true },
+                    { id: 4, name: 'Tigela de Açaí', description: 'Açaí com kiwi, frutas vermelhas e granola.', price: 28.90, image: photo('1511909525232-61113c912358'), available: true },
+                    { id: 5, name: 'Tigela Tropical', description: 'Açaí com kiwi, amora, banana, morango e chia.', price: 32.90, image: photo('1467453678174-768ec283a940'), available: true },
+                    { id: 6, name: 'Vitamina de Açaí 500ml', description: 'Açaí batido com banana e leite.', price: 18.90, image: photo('1570696516188-ade861b84a49'), available: true },
+                    { id: 7, name: 'Picolé de Açaí', description: 'Unidade, com pedaços de amora.', price: 9.90, image: photo('1488900128323-21503983a07e'), available: true },
+                    { id: 8, name: 'Adicional de Morango', description: 'Porção extra de morangos frescos.', price: 5.00, image: photo('1464965911861-746a04b4bca6'), available: true },
+                    { id: 9, name: 'Adicional de Banana', description: 'Porção extra de banana em rodelas.', price: 3.00, image: photo('1571771894821-ce9b6c11b08e'), available: true }
+                ]
+            },
+            {
+                id: 'bebidas',
+                name: 'Depósito de Bebidas',
+                emoji: '🍺',
+                description: 'Cerveja, destilados e kit churrasco, com aviso de 18 anos.',
+                adultsOnly: true,
+                labels: { menu: 'Bebidas', menuTitle: 'Nossas Bebidas', menuSubtitle: 'Tudo gelado, com kit pronto para o churrasco' },
+                settings: {
+                    ...defaultSettings,
+                    restaurantName: 'Depósito do Bairro',
+                    subtitle: 'Cerveja gelada, destilados e kit churrasco com gelo e carvão, entregues na sua casa.',
+                    deliveryFee: 8.00,
+                    schedule: {
+                        monday:    { enabled: true, open: '10:00', close: '23:00' },
+                        tuesday:   { enabled: true, open: '10:00', close: '23:00' },
+                        wednesday: { enabled: true, open: '10:00', close: '23:00' },
+                        thursday:  { enabled: true, open: '10:00', close: '23:00' },
+                        friday:    { enabled: true, open: '10:00', close: '02:00' },
+                        saturday:  { enabled: true, open: '10:00', close: '02:00' },
+                        sunday:    { enabled: true, open: '10:00', close: '22:00' }
+                    }
+                },
+                products: [
+                    { id: 1, name: 'Fardo Cerveja 12 latas', description: 'Latas de 350ml, já geladas.', price: 47.90, image: photo('1608270586620-248524c67de9'), available: true },
+                    { id: 2, name: 'Pack Long Neck 6 garrafas', description: 'Cerveja em garrafas de 330ml, já geladas.', price: 42.90, image: photo('1436076863939-06870fe779c2'), available: true },
+                    { id: 3, name: 'Kit Churrasco', description: '12 latas de cerveja, 5kg de gelo e 5kg de carvão.', price: 89.90, image: photo('1599487488170-d11ec9c172f0'), available: true },
+                    { id: 4, name: 'Whisky 12 Anos 1L', description: 'Garrafa de 1 litro.', price: 169.90, image: photo('1569529465841-dfecdab7503b'), available: true },
+                    { id: 5, name: 'Vodka 1L', description: 'Garrafa de 1 litro.', price: 44.90, image: photo('1550985543-f47f38aeee65'), available: true },
+                    { id: 6, name: 'Vinho Tinto 750ml', description: 'Garrafa de vinho tinto seco.', price: 39.90, image: photo('1553361371-9b22f78e8b1d'), available: true },
+                    { id: 7, name: 'Energético 473ml', description: 'Lata gelada.', price: 12.90, image: photo('1622543925917-763c34d1a86e'), available: true },
+                    { id: 8, name: 'Pack Refrigerante 6 latas', description: 'Latas de 350ml, já geladas. Combine o sabor pelo WhatsApp.', price: 29.90, image: photo('1622483767028-3f66f32aef97'), available: true },
+                    { id: 9, name: 'Fardo Água 12 garrafas', description: 'Água mineral sem gás, garrafas de 500ml.', price: 21.90, image: photo('1616118132534-381148898bb4'), available: true }
+                ]
+            }
+        ];
+
+        const findModel = id => MODELS.find(model => model.id === id);
+
         // ========== VARIÁVEIS GLOBAIS ==========
+        let activeModel = null; // null = página inicial
         let products = [];
         let cart = [];
         let settings = {};
@@ -844,8 +1141,8 @@
         let currentCurrency = 'R$'; // símbolo da moeda ativa
 
         // ========== MOEDA ==========
-        function formatPrice(price) {
-            return `${currentCurrency} ${price.toFixed(2).replace('.', ',')}`;
+        function formatPrice(price, currency = currentCurrency) {
+            return `${currency} ${price.toFixed(2).replace('.', ',')}`;
         }
 
         function applyCurrency() {
@@ -895,31 +1192,131 @@
 
         // ========== INICIALIZAÇÃO ==========
         function init() {
-            loadData();
-            renderAll();
             attachEventListeners();
+            showView(requestedModel());
+        }
+
+        // ========== NAVEGAÇÃO ENTRE MODELOS ==========
+        // O endereço diz o que abrir: sem parâmetro, a página inicial; ?modelo=frango, a loja de frango
+        function requestedModel() {
+            return published ? published.model : new URLSearchParams(location.search).get('modelo');
+        }
+
+        function navigateTo(modelId) {
+            try {
+                history.pushState(null, '', modelId ? `?modelo=${modelId}` : location.pathname);
+            } catch { /* arquivo aberto sem servidor: a troca funciona, só o endereço não muda */ }
+            showView(modelId);
+        }
+
+        function showView(modelId) {
+            const model = findModel(modelId) || null;
+            const view = model ? 'store' : 'picker';
+            // Âncoras como #cardapio também disparam popstate: nesse caso não há o que trocar
+            if (model === activeModel && document.body.dataset.view === view) return;
+
+            closeCart();
+            closeAdminPanel();
+            productModal.classList.remove('active');
+            passwordModal.classList.remove('active');
+
+            activeModel = model;
+            document.body.dataset.view = view;
+            if (model) {
+                loadData();
+                applyModel();
+                renderAll();
+            } else {
+                document.title = PICKER_TITLE;
+                renderPicker();
+            }
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+
+        function applyModel() {
+            const { id, name, emoji, labels, adultsOnly } = activeModel;
+            document.documentElement.dataset.model = id;
+            document.getElementById('modelBar').hidden = published !== null;
+            document.getElementById('modelBarName').textContent = `${emoji} ${name}`;
+            document.getElementById('defaultLogoEmoji').textContent = emoji;
+            document.getElementById('navMenuLink').textContent = labels.menu;
+            document.getElementById('heroMenuBtn').textContent = `📋 Ver ${labels.menu}`;
+            document.getElementById('menuTitle').textContent = labels.menuTitle;
+            document.getElementById('menuSubtitle').textContent = labels.menuSubtitle;
+            document.querySelectorAll('.adult-notice').forEach(notice => { notice.hidden = !adultsOnly; });
+        }
+
+        function renderPicker() {
+            const modelCard = ({ id, name, description, labels, emoji, settings, products: [featured] }) => `
+                <a class="model-card" href="?modelo=${id}" data-model="${id}">
+                    <div class="model-preview" aria-hidden="true">
+                        <div class="model-preview-store">
+                            <div class="model-preview-logo">${emoji}</div>
+                            <div class="model-preview-name">${settings.restaurantName}</div>
+                            <span class="model-preview-btn">Ver ${labels.menu}</span>
+                        </div>
+                        <div class="model-preview-product">
+                            <img src="${featured.image}" alt="" onerror="useFallbackImage(this)">
+                            <div>${featured.name}</div>
+                            <strong>${formatPrice(featured.price, settings.currencySymbol)}</strong>
+                        </div>
+                    </div>
+                    <div class="model-info">
+                        <div class="model-text">
+                            <h3 class="model-name">${name}</h3>
+                            <p class="model-description">${description}</p>
+                        </div>
+                        <span class="model-btn">Usar este modelo</span>
+                    </div>
+                </a>
+            `;
+            const [standard, ...presets] = MODELS;
+            document.getElementById('presetModels').innerHTML = presets.map(modelCard).join('');
+            document.getElementById('standardModel').innerHTML = modelCard(standard);
+        }
+
+        // ========== ARMAZENAMENTO ==========
+        // Cada loja guarda os próprios dados, então trocar de modelo não apaga nada.
+        // O sistema padrão usa as chaves sem prefixo, que já existiam antes dos modelos.
+        function storageKey(name) {
+            if (published) return `loja-${published.publishedAt}:${name}`;
+            return activeModel.id === 'padrao' ? name : `${activeModel.id}:${name}`;
+        }
+
+        // Com o armazenamento bloqueado no navegador, a loja continua funcionando em memória
+        function readSaved(key) {
+            try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+        }
+
+        function writeSaved(key, value) {
+            try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
         }
 
         function loadData() {
-            const savedProducts = localStorage.getItem('products');
-            products = savedProducts ? JSON.parse(savedProducts) : defaultProducts;
-
-            const savedSettings = localStorage.getItem('settings');
-            settings = savedSettings ? JSON.parse(savedSettings) : defaultSettings;
+            const original = JSON.parse(JSON.stringify(published || activeModel)); // cópia, para poder restaurar
+            products = readSaved(storageKey('products')) || original.products;
+            settings = readSaved(storageKey('settings')) || original.settings;
             if (!settings.currencySymbol) settings.currencySymbol = 'R$';
-
-            const savedCart = localStorage.getItem('cart');
-            cart = savedCart ? JSON.parse(savedCart) : [];
-
-            const savedCustomer = localStorage.getItem('customerData');
-            customerData = savedCustomer ? JSON.parse(savedCustomer) : null;
-
+            cart = readSaved(storageKey('cart')) || [];
+            customerData = readSaved('customerData');
             currentCurrency = settings.currencySymbol;
         }
 
         function saveData() {
-            localStorage.setItem('products', JSON.stringify(products));
-            localStorage.setItem('settings', JSON.stringify(settings));
+            const saved = writeSaved(storageKey('products'), products) && writeSaved(storageKey('settings'), settings);
+            if (!saved) alert('Este navegador não deixou salvar. As alterações valem até você fechar a página: baixe o HTML antes de sair.');
+        }
+
+        function saveCart() {
+            writeSaved(storageKey('cart'), cart);
+        }
+
+        function restoreOriginal() {
+            if (!confirm('Isso apaga tudo o que você alterou nesta loja: produtos, textos, horários, moeda e senha. Continuar?')) return;
+            ['products', 'settings', 'cart'].forEach(name => writeSaved(storageKey(name), null));
+            loadData();
+            renderAll();
+            showNotification('Conteúdo original restaurado!', 'success');
         }
 
         function renderAll() {
@@ -975,6 +1372,7 @@
         }
 
         function updateSiteSettings() {
+            document.title = `${settings.restaurantName} - Delivery`;
             document.getElementById('headerRestaurantName').textContent = settings.restaurantName;
             document.getElementById('heroRestaurantName').textContent = settings.restaurantName;
             document.getElementById('heroSubtitle').textContent = settings.subtitle;
@@ -984,7 +1382,7 @@
                 logoIcon.innerHTML = `<img src="${settings.logoUrl}" alt="${settings.restaurantName}">`;
                 logoIcon.style.background = 'white';
             } else {
-                logoIcon.innerHTML = '🍕';
+                logoIcon.innerHTML = activeModel.emoji;
                 logoIcon.style.background = 'linear-gradient(135deg, var(--primary), var(--secondary))';
             }
 
@@ -994,12 +1392,12 @@
             document.getElementById('whatsappBtn').href = whatsappUrl;
             document.getElementById('whatsappFab').href = whatsappUrl;
 
-            document.getElementById('menuSubtitle').textContent = `Escolha seus pratos favoritos`;
-
+            const heroCard = document.getElementById('heroCard');
             const featuredProduct = products.find(p => p.available);
+            heroCard.hidden = !featuredProduct;
             if (featuredProduct) {
-                document.getElementById('heroCard').innerHTML = `
-                    <img src="${featuredProduct.image}" alt="${featuredProduct.name}">
+                heroCard.innerHTML = `
+                    <img src="${featuredProduct.image}" alt="${featuredProduct.name}" onerror="useFallbackImage(this)">
                     <h3>${featuredProduct.name}</h3>
                     <p>${featuredProduct.description}</p>
                     <div class="hero-card-price">${formatPrice(featuredProduct.price)}</div>
@@ -1007,20 +1405,22 @@
             }
         }
 
-        function updateStoreStatus() {
-            const now = new Date();
+        function isStoreOpen(now) {
             const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-            const currentDay = dayNames[now.getDay()];
+            const today = settings.schedule?.[dayNames[now.getDay()]];
+            const yesterday = settings.schedule?.[dayNames[(now.getDay() + 6) % 7]];
             const currentTime = now.getHours() * 60 + now.getMinutes();
-            const todaySchedule = settings.schedule?.[currentDay];
+            const toMinutes = time => { const [hour, min] = time.split(':').map(Number); return hour * 60 + min; };
+            // Fechar "antes" de abrir (10:00 às 02:00) quer dizer que a loja vira a madrugada
+            const closesNextDay = day => toMinutes(day.close) <= toMinutes(day.open);
 
-            let isOpen = false;
-            if (todaySchedule && todaySchedule.enabled) {
-                const [openHour, openMin] = todaySchedule.open.split(':').map(Number);
-                const [closeHour, closeMin] = todaySchedule.close.split(':').map(Number);
-                isOpen = currentTime >= (openHour * 60 + openMin) && currentTime <= (closeHour * 60 + closeMin);
-            }
+            if (yesterday?.enabled && closesNextDay(yesterday) && currentTime <= toMinutes(yesterday.close)) return true;
+            if (!today?.enabled || currentTime < toMinutes(today.open)) return false;
+            return closesNextDay(today) || currentTime <= toMinutes(today.close);
+        }
 
+        function updateStoreStatus() {
+            const isOpen = isStoreOpen(new Date());
             const statusBadge = document.getElementById('statusBadge');
             const statusText = document.getElementById('statusText');
             statusBadge.className = isOpen ? 'status-badge status-open' : 'status-badge status-closed';
@@ -1028,6 +1428,16 @@
         }
 
         // ========== PRODUTOS ==========
+        // Foto que não carrega vira um quadro com o emoji do modelo
+        function useFallbackImage(img) {
+            img.onerror = null;
+            if (!img.isConnected) return;
+            const { emoji } = findModel(img.closest('[data-model]').dataset.model);
+            const background = getComputedStyle(img).getPropertyValue('--primary-soft').trim();
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="${background}"/><text x="200" y="150" font-size="110" text-anchor="middle" dominant-baseline="central">${emoji}</text></svg>`;
+            img.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+        }
+
         function renderProducts() {
             if (products.length === 0) {
                 productsGrid.innerHTML = '<p style="text-align: center; color: var(--gray-600); grid-column: 1/-1;">Nenhum produto cadastrado ainda.</p>';
@@ -1035,7 +1445,7 @@
             }
             productsGrid.innerHTML = products.map(product => `
                 <div class="product-card">
-                    <img src="${product.image}" alt="${product.name}" class="product-image">
+                    <img src="${product.image}" alt="${product.name}" class="product-image" onerror="useFallbackImage(this)">
                     ${!product.available ? '<span class="product-badge">Esgotado</span>' : ''}
                     <div class="product-info">
                         <h3 class="product-name">${product.name}</h3>
@@ -1182,7 +1592,7 @@
                 // Carrinho sempre armazena preços em BRL
                 cart.push({ id: product.id, name: product.name, price: product.price, image: product.image, quantity: 1 });
             }
-            localStorage.setItem('cart', JSON.stringify(cart));
+            saveCart();
             updateCartUI();
             cartCount.style.animation = 'none';
             setTimeout(() => { cartCount.style.animation = 'bounce 0.5s'; }, 10);
@@ -1195,21 +1605,21 @@
             if (item.quantity <= 0) {
                 removeFromCart(productId);
             } else {
-                localStorage.setItem('cart', JSON.stringify(cart));
+                saveCart();
                 updateCartUI();
             }
         }
 
         function removeFromCart(productId) {
             cart = cart.filter(item => item.id !== productId);
-            localStorage.setItem('cart', JSON.stringify(cart));
+            saveCart();
             updateCartUI();
         }
 
         function clearCart() {
             if (confirm('Deseja realmente limpar o carrinho?')) {
                 cart = [];
-                localStorage.setItem('cart', JSON.stringify(cart));
+                saveCart();
                 updateCartUI();
             }
         }
@@ -1228,7 +1638,7 @@
             } else {
                 cartItems.innerHTML = cart.map(item => `
                     <div class="cart-item">
-                        <img src="${item.image}" alt="${item.name}" class="cart-item-image">
+                        <img src="${item.image}" alt="${item.name}" class="cart-item-image" onerror="useFallbackImage(this)">
                         <div class="cart-item-info">
                             <div class="cart-item-name">${item.name}</div>
                             <div class="cart-item-price">${formatPrice(item.price)}</div>
@@ -1292,7 +1702,7 @@
                 address: document.getElementById('customerAddress').value,
                 phone: document.getElementById('customerPhone').value
             };
-            localStorage.setItem('customerData', JSON.stringify(customerData));
+            writeSaved('customerData', customerData);
             renderCustomerForm();
             updateCheckoutButton();
             showNotification('Dados salvos com sucesso!', 'success');
@@ -1300,7 +1710,7 @@
 
         function editCustomerData() {
             customerData = null;
-            localStorage.removeItem('customerData');
+            writeSaved('customerData', null);
             renderCustomerForm();
             updateCheckoutButton();
         }
@@ -1326,7 +1736,7 @@
             const totalBRL = subtotalBRL + deliveryBRL;
 
             // Mensagem sempre em BRL para o restaurante, com nota de moeda do cliente
-            let message = `*🍕 Novo Pedido - ${settings.restaurantName}*\n\n`;
+            let message = `*${activeModel.emoji} Novo Pedido - ${settings.restaurantName}*\n\n`;
             message += `*📋 DADOS DO CLIENTE*\n`;
             message += `Nome: ${customerData.name}\n`;
             message += `Endereço: ${customerData.address}\n`;
@@ -1343,6 +1753,7 @@
             message += `Taxa de Entrega: R$ ${deliveryBRL.toFixed(2).replace('.', ',')}\n`;
             message += `*💰 TOTAL: R$ ${totalBRL.toFixed(2).replace('.', ',')}*\n`;
 
+            if (activeModel.adultsOnly) message += '\n🔞 Declaro ter 18 anos ou mais.\n';
             message += '\nAguardo confirmação! 😊';
 
             const whatsappURL = `https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(message)}`;
@@ -1360,12 +1771,21 @@
                 }
             });
 
-            adminFab.addEventListener('click', () => {
-                passwordModal.classList.add('active');
-                passwordInput.value = '';
-                passwordError.classList.remove('show');
-                setTimeout(() => passwordInput.focus(), 100);
+            document.getElementById('picker').addEventListener('click', (e) => {
+                const card = e.target.closest('.model-card');
+                if (!card || e.ctrlKey || e.metaKey || e.shiftKey) return; // deixa abrir em outra aba
+                e.preventDefault();
+                navigateTo(card.dataset.model);
             });
+            document.getElementById('changeModelBtn').addEventListener('click', (e) => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+                e.preventDefault();
+                navigateTo(null);
+            });
+            window.addEventListener('popstate', () => showView(requestedModel()));
+
+            adminFab.addEventListener('click', openPasswordModal);
+            document.getElementById('customizeBtn').addEventListener('click', openPasswordModal);
 
             passwordForm.addEventListener('submit', (e) => {
                 e.preventDefault();
@@ -1406,7 +1826,15 @@
             btnCheckout.addEventListener('click', checkout);
             btnClear.addEventListener('click', clearCart);
             exportHtmlBtn.addEventListener('click', exportHTML);
+            document.getElementById('restoreBtn').addEventListener('click', restoreOriginal);
             setInterval(updateStoreStatus, 60000);
+        }
+
+        function openPasswordModal() {
+            passwordModal.classList.add('active');
+            passwordInput.value = '';
+            passwordError.classList.remove('show');
+            setTimeout(() => passwordInput.focus(), 100);
         }
 
         function closeAdminPanel() { adminPanel.classList.remove('active'); adminOverlay.classList.remove('active'); }
@@ -1414,12 +1842,21 @@
 
         // ========== EXPORTAR HTML ==========
         function exportHTML() {
-            const fullHtml = document.documentElement.outerHTML;
+            // A senha fica de fora: qualquer visitante conseguiria ler no código da página
+            const { adminPassword, ...publicSettings } = settings;
+            const store = { model: activeModel.id, publishedAt: Date.now(), settings: publicSettings, products };
+
+            const page = new DOMParser().parseFromString(PAGE_SOURCE, 'text/html');
+            page.title = `${settings.restaurantName} - Delivery`;
+            page.querySelector('meta[name="description"]').content = settings.subtitle;
+            page.getElementById('publishedStore').textContent = JSON.stringify(store).replace(/</g, '\\u003c');
+
+            const fullHtml = `<!DOCTYPE html>\n${page.documentElement.outerHTML}`;
             const blob = new Blob([fullHtml], { type: 'text/html' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `${settings.restaurantName.toLowerCase().replace(/\s+/g, '-')}-delivery.html`;
+            a.download = `${settings.restaurantName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '-')}-delivery.html`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
