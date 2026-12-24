@@ -695,17 +695,17 @@
                     <div class="schedule-grid" id="scheduleGrid"></div>
                 </div>
 
+                <div class="form-group">
+                    <label class="form-label">Taxa de Entrega (R$)</label>
+                    <input type="number" class="form-input" id="deliveryFee" step="0.01" min="0" placeholder="6.00">
+                </div>
+
                 <button class="btn-admin btn-success" id="saveSettings">💾 Salvar Configurações</button>
             </div>
 
             <!-- GERENCIAR PRODUTOS -->
             <div class="admin-section">
                 <h3 class="admin-section-title">📦 Gerenciar Produtos</h3>
-
-                <div class="form-group">
-                    <label class="form-label">Taxa de Entrega (R$)</label>
-                    <input type="number" class="form-input" id="deliveryFee" step="0.01" min="0" placeholder="6.00">
-                </div>
 
                 <div class="alert alert-info">
                     <strong>💡 Dica:</strong> Clique em "Adicionar Produto" para criar novos itens. Os preços são em <strong>Reais (R$)</strong>.
@@ -1207,9 +1207,14 @@
         }
 
         function renderAll() {
+            renderSettings();
+            renderStore();
+        }
+
+        // Sem o formulário de configurações: mexer em produto não pode apagar o que foi digitado lá e ainda não salvo
+        function renderStore() {
             renderProducts();
             renderProductAdminList();
-            renderSettings();
             updateCartUI();
             updateSiteSettings();
         }
@@ -1405,7 +1410,7 @@
                 products.push(productData);
             }
             saveData();
-            renderAll();
+            renderStore();
             productModal.classList.remove('active');
             showNotification('Produto salvo com sucesso!', 'success');
         }
@@ -1414,7 +1419,7 @@
             if (!confirm('Deseja realmente excluir este produto?')) return;
             products = products.filter(p => p.id !== id);
             saveData();
-            renderAll();
+            renderStore();
             showNotification('Produto excluído com sucesso!', 'success');
         }
 
@@ -1423,7 +1428,7 @@
             if (!product) return;
             product.available = !product.available;
             saveData();
-            renderAll();
+            renderStore();
             showNotification(`Produto ${product.available ? 'habilitado' : 'desabilitado'}!`, 'success');
         }
 
